@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Criptomoedas (Tempo Real)</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #121212;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+            color: #f0b90b;
+        }
+
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 95%;
+            max-width: 1200px;
+            background: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background-color: #f0b90b;
+            color: #000;
+            text-transform: uppercase;
+        }
+
+        tr:hover {
+            background-color: #333;
+        }
+
+        tr:nth-child(even) {
+            background-color: #1b1b1b;
+        }
+
+        img {
+            width: 30px;
+            height: 30px;
+        }
+
+        .positive {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .negative {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        @media(max-width: 768px){
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+            img {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Criptomoedas (Tempo Real)</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Logo</th>
+                <th>Nome</th>
+                <th>Símbolo</th>
+                <th>Preço (USD)</th>
+                <th>Ranking</th>
+                <th>Market Cap (USD)</th>
+                <th>24h %</th>
+            </tr>
+        </thead>
+        <tbody id="tabela-moedas">
+            <!-- JS irá popular aqui -->
+        </tbody>
+    </table>
+
+    <script>
+        async function atualizarTabela() {
+            try {
+                const response = await fetch("/moedas"); // seu endpoint do controller
+                const moedas = await response.json();
+                const tbody = document.getElementById("tabela-moedas");
+                tbody.innerHTML = "";
+
+                moedas.forEach(moeda => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><img src="${moeda.image}" alt="logo"></td>
+                        <td>${moeda.name}</td>
+                        <td>${moeda.symbol.toUpperCase()}</td>
+                        <td>$${parseFloat(moeda.current_price).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td>${moeda.market_cap_rank}</td>
+                        <td>$${parseFloat(moeda.market_cap).toLocaleString()}</td>
+                        <td class="${moeda.price_change_percentage_24h >= 0 ? 'positive' : 'negative'}">
+                            ${parseFloat(moeda.price_change_percentage_24h).toFixed(2)}%
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error("Erro ao atualizar tabela:", err);
+            }
+        }
+
+        setInterval(atualizarTabela, 5000); // atualiza a cada 5 segundos
+        atualizarTabela(); // primeira atualização
+    </script>
+</body>
+</html>
